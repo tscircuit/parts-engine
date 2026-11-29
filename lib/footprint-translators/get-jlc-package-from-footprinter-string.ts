@@ -23,8 +23,8 @@ const FOOTPRINTER_TO_JLC_PACKAGE: Record<string, string> = {
   // TO power/transistor packages
   to252: "TO-252-2(DPAK)",
   dpak: "TO-252-2(DPAK)",
-  to263: "TO-263-2(D2PAK)",
-  d2pak: "TO-263-2(D2PAK)",
+  to263: "TO-263(D2PAK)",
+  d2pak: "TO-263(D2PAK)",
   to220: "TO-220",
   to92: "TO-92",
   // Common IC packages
