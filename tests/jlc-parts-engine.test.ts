@@ -536,22 +536,24 @@ describe("jlcPartsEngine", () => {
   })
 
   test("returns no transistor part when jlcsearch rows have unknown or wrong polarity", async () => {
-    globalThis.fetch = (async () => ({
-      json: async () => ({
-        bjt_transistors: [
-          {
-            lcsc: "181164",
-            description: "1 NPN 100mA 45V SOT-23 Bipolar (BJT) ROHS",
-            attributes: '{"Transistor Type":"NPN"}',
-          },
-          {
-            lcsc: "18723564",
-            description: "BJT Seven channels DIP-16 Darlington Array ROHS",
-            attributes: '{"Type":"BJT"}',
-          },
-        ],
-      }),
-    })) as unknown as typeof fetch
+    globalThis.fetch = Object.assign(
+      async () =>
+        Response.json({
+          bjt_transistors: [
+            {
+              lcsc: "181164",
+              description: "1 NPN 100mA 45V SOT-23 Bipolar (BJT) ROHS",
+              attributes: '{"Transistor Type":"NPN"}',
+            },
+            {
+              lcsc: "18723564",
+              description: "BJT Seven channels DIP-16 Darlington Array ROHS",
+              attributes: '{"Type":"BJT"}',
+            },
+          ],
+        }),
+      { preconnect: globalThis.fetch.preconnect },
+    )
 
     const transistor: AnySourceComponent = {
       type: "source_component",
@@ -686,22 +688,24 @@ describe("jlcPartsEngine", () => {
   })
 
   test("returns no MOSFET part when jlcsearch rows do not match requested polarity", async () => {
-    globalThis.fetch = (async () => ({
-      json: async () => ({
-        mosfets: [
-          {
-            lcsc: "3008053",
-            description: "1 N-channel 300mA 60V SOT-23 MOSFETs ROHS",
-            attributes: '{"Type":"1 N-Channel"}',
-          },
-          {
-            lcsc: "456289",
-            description: "Low Side High Side Gate Driver SOIC-6 ROHS",
-            attributes: '{"Type":"-"}',
-          },
-        ],
-      }),
-    })) as unknown as typeof fetch
+    globalThis.fetch = Object.assign(
+      async () =>
+        Response.json({
+          mosfets: [
+            {
+              lcsc: "3008053",
+              description: "1 N-channel 300mA 60V SOT-23 MOSFETs ROHS",
+              attributes: '{"Type":"1 N-Channel"}',
+            },
+            {
+              lcsc: "456289",
+              description: "Low Side High Side Gate Driver SOIC-6 ROHS",
+              attributes: '{"Type":"-"}',
+            },
+          ],
+        }),
+      { preconnect: globalThis.fetch.preconnect },
+    )
 
     const pChannelMosfet: AnySourceComponent = {
       type: "source_component",

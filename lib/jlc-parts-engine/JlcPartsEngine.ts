@@ -11,10 +11,8 @@ import {
   convertEasyEdaJsonToCircuitJson,
 } from "easyeda/browser"
 import { getJlcpcbPackageName } from "../footprint-translators/index"
-import {
-  isCompatibleJlcBjtTransistor,
-  isCompatibleJlcMosfet,
-} from "./filter-jlc-semiconductor-parts"
+import { isCompatibleJlcBjtTransistor } from "./semiconductor/is-compatible-jlc-bjt-transistor"
+import { isCompatibleJlcMosfet } from "./semiconductor/is-compatible-jlc-mosfet"
 import { getFetchWithEasyEdaProxy } from "./getFetchWithEasyEdaProxy"
 import {
   getJstConnectorSearchConfig,
