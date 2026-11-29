@@ -11,6 +11,10 @@ import {
   convertEasyEdaJsonToCircuitJson,
 } from "easyeda/browser"
 import { getJlcpcbPackageName } from "../footprint-translators/index"
+import {
+  isCompatibleJlcBjtTransistor,
+  isCompatibleJlcMosfet,
+} from "./filter-jlc-semiconductor-parts"
 import { getFetchWithEasyEdaProxy } from "./getFetchWithEasyEdaProxy"
 import {
   getJstConnectorSearchConfig,
@@ -182,12 +186,21 @@ export class JlcPcbPartsEngine implements PartsEngine {
       sourceComponent.type === "source_component" &&
       sourceComponent.ftype === "simple_transistor"
     ) {
-      const { transistors } = await this.getJlcPartsCached("transistors", {
-        package: jlcpcbPackage,
-        transistor_type: sourceComponent.transistor_type,
-      })
+      const { bjt_transistors } = await this.getJlcPartsCached(
+        "bjt_transistors",
+        {
+          package: jlcpcbPackage,
+          transistor_type: sourceComponent.transistor_type,
+        },
+      )
+      const compatibleTransistors = bjt_transistors?.filter((transistor: any) =>
+        isCompatibleJlcBjtTransistor(
+          transistor,
+          sourceComponent.transistor_type,
+        ),
+      )
       return {
-        jlcpcb: withBasicPartPreference(transistors)
+        jlcpcb: withBasicPartPreference(compatibleTransistors)
           .map((t: any) => `C${t.lcsc}`)
           .slice(0, 3),
       }
@@ -240,8 +253,14 @@ export class JlcPcbPartsEngine implements PartsEngine {
         mosfet_mode: sourceComponent.mosfet_mode,
         channel_type: sourceComponent.channel_type,
       })
+      const compatibleMosfets = mosfets?.filter((mosfet: any) =>
+        isCompatibleJlcMosfet(mosfet, {
+          channelType: sourceComponent.channel_type,
+          mosfetMode: sourceComponent.mosfet_mode,
+        }),
+      )
       return {
-        jlcpcb: withBasicPartPreference(mosfets)
+        jlcpcb: withBasicPartPreference(compatibleMosfets)
           .map((m: any) => `C${m.lcsc}`)
           .slice(0, 3),
       }
