@@ -2,6 +2,7 @@ import { source_datasheet } from "circuit-json"
 import { storedDatasheetResponseSchema } from "./stored-datasheet-response-schema"
 import { withDatasheetRequestTimeout } from "./with-datasheet-request-timeout"
 import { convertDatasheetToCircuitJson } from "./convert-datasheet-to-circuit-json"
+import { normalizeChipName } from "./normalize-chip-name"
 import type { PlatformFetch } from "../platform-fetch"
 import { getPartsEngineUrl } from "../get-parts-engine-url"
 import type {
@@ -9,9 +10,6 @@ import type {
   DatasheetInformationOptions,
   FetchDatasheetInformationParams,
 } from "./types"
-
-const normalizeChipName = (chipName: string) =>
-  chipName.replace(/[^0-9a-zA-Z_-]/g, "").toLowerCase()
 
 type CacheEntry = {
   expiresAt: number
@@ -80,7 +78,7 @@ export const createDatasheetInformationLoader = (
           )
         }
         const circuitJson = convertDatasheetToCircuitJson({
-          chipName: manufacturerPartNumber.trim(),
+          chipName: datasheet.chip_name,
           pinInformation: datasheet.pin_information,
           pinAttributes: datasheet.pin_attributes,
           internallyConnectedPins: datasheet.internally_connected_pins,

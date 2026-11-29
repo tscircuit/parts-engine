@@ -5,6 +5,7 @@ import {
   type SourcePort,
   type SourceDatasheet,
 } from "circuit-json"
+import { normalizeChipName } from "./normalize-chip-name"
 
 export type DatasheetReconciliation = {
   circuitJson: AnyCircuitElement[]
@@ -27,7 +28,7 @@ const physicalKey = (port: SourcePort) =>
       : undefined
 
 const normalizeManufacturerPartNumber = (partNumber: string) =>
-  partNumber.trim().toLowerCase()
+  normalizeChipName(partNumber)
 
 const getSourcePinAttributes = (port: SourcePort): SourcePinAttributes => {
   const attributes = source_pin_attributes.parse(port)
