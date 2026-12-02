@@ -102,6 +102,74 @@ describe("pin header orientation and mounting filters", () => {
     expect(nonPinrow.is_right_angle).toBeUndefined()
   })
 
+  test("defaults pitch=2.54 for plain pinrow footprints without _p while preserving explicit pitches", () => {
+    const plainPinrow = getPinHeaderSearchParams(
+      {
+        type: "source_component",
+        ftype: "simple_pin_header",
+        pin_count: 2,
+        gender: "male",
+      },
+      "pinrow2",
+    )
+    expect(plainPinrow).toEqual({
+      pitch: 2.54,
+      num_pins: 2,
+      gender: "male",
+      is_right_angle: false,
+    })
+
+    const plainRightAngle = getPinHeaderSearchParams(
+      {
+        type: "source_component",
+        ftype: "simple_pin_header",
+        pin_count: 4,
+        gender: "male",
+      },
+      "pinrow4_rightangle",
+    )
+    expect(plainRightAngle).toEqual({
+      pitch: 2.54,
+      num_pins: 4,
+      gender: "male",
+      is_right_angle: true,
+    })
+
+    const explicitPitchFootprint = getPinHeaderSearchParams(
+      {
+        type: "source_component",
+        ftype: "simple_pin_header",
+        pin_count: 3,
+        gender: "male",
+      },
+      "pinrow3_p1.27",
+    )
+    expect(explicitPitchFootprint.pitch).toBe(1.27)
+
+    const explicitPitchProp = getPinHeaderSearchParams(
+      {
+        type: "source_component",
+        ftype: "simple_pin_header",
+        pin_count: 2,
+        gender: "male",
+        pitch: "2mm",
+      },
+      "pinrow2",
+    )
+    expect(explicitPitchProp.pitch).toBe(2)
+
+    const nonPinrowNoPitch = getPinHeaderSearchParams(
+      {
+        type: "source_component",
+        ftype: "simple_pin_header",
+        pin_count: 8,
+        gender: "male",
+      },
+      "2x4",
+    )
+    expect(nonPinrowNoPitch.pitch).toBeUndefined()
+  })
+
   test("identifies SMD headers across package, mounting_style and description", () => {
     expect(isSmdPinHeaderPart(CATALOG_ROWS[0])).toBe(true)
     expect(isSmdPinHeaderPart(CATALOG_ROWS[1])).toBe(true)

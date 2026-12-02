@@ -76,13 +76,18 @@ export const isSmdPinHeaderPart = (
   return false
 }
 
+const DEFAULT_PINROW_PITCH_MM = 2.54
+
 export const getPinHeaderSearchParams = (
   sourceComponent: Record<string, unknown>,
   footprinterString?: string,
 ) => {
   const pitch =
     parseMillimeters(sourceComponent.pitch) ??
-    parsePinHeaderPitchFromFootprinterString(footprinterString)
+    parsePinHeaderPitchFromFootprinterString(footprinterString) ??
+    (isPinRowFootprinterString(footprinterString)
+      ? DEFAULT_PINROW_PITCH_MM
+      : undefined)
   const numPins =
     sourceComponent.pin_count ??
     sourceComponent.pinCount ??
