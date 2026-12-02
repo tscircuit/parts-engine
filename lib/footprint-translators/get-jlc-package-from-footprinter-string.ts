@@ -21,9 +21,13 @@ export const getJlcPackageFromFootprinterString = (
     /^([a-z]+)(\d+)(?:[_-](\d+))?$/,
   )
   if (nonPassiveMatch) {
-    const [, letters, firstNumber, pinSuffix] = nonPassiveMatch
-    const jlcPackage = `${letters.toUpperCase()}-${firstNumber}`
-    return pinSuffix ? `${jlcPackage}-${pinSuffix}` : jlcPackage
+    const letters = nonPassiveMatch[1]
+    const firstNumber = nonPassiveMatch[2]
+    if (letters !== undefined && firstNumber !== undefined) {
+      const jlcPackage = `${letters.toUpperCase()}-${firstNumber}`
+      const pinSuffix = nonPassiveMatch[3]
+      return pinSuffix ? `${jlcPackage}-${pinSuffix}` : jlcPackage
+    }
   }
 
   return footprinterString
