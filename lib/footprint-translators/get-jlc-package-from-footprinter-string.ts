@@ -16,6 +16,23 @@ export const getJlcPackageFromFootprinterString = (
     return footprinterString.replace(/cap/g, "")
   }
 
+  // Explicit table for package names a generic rule cannot derive
+  // (verified against live jlcsearch, see PR discussion)
+  const explicitPackages: Record<string, string> = {
+    sma: "SMA(DO-214AC)",
+    smb: "SMB(DO-214AA)",
+    smc: "SMC(DO-214AB)",
+    sod123fl: "SOD-123FL",
+    dpak: "TO-252",
+    d2pak: "TO-263",
+    to252: "TO-252",
+    to263: "TO-263",
+  }
+  const explicit = explicitPackages[footprinterString.toLowerCase()]
+  if (explicit !== undefined) {
+    return explicit
+  }
+
   // "sot23" -> "SOT-23", "sot23_6" -> "SOT-23-6", "qfn32" -> "QFN-32"
   const nonPassiveMatch = footprinterString.match(
     /^([a-z]+)(\d+)(?:[_-](\d+))?$/,

@@ -29,6 +29,19 @@ test("non-passive footprinter strings with pin suffix are converted", () => {
   expect(getJlcPackageFromFootprinterString("sot23-5")).toBe("SOT-23-5")
 })
 
+test("explicit table covers names a generic rule cannot derive", () => {
+  // Per PR #88 discussion: these need the DO-214 / special names
+  expect(getJlcPackageFromFootprinterString("sma")).toBe("SMA(DO-214AC)")
+  expect(getJlcPackageFromFootprinterString("smb")).toBe("SMB(DO-214AA)")
+  expect(getJlcPackageFromFootprinterString("smc")).toBe("SMC(DO-214AB)")
+  expect(getJlcPackageFromFootprinterString("sod123fl")).toBe("SOD-123FL")
+  expect(getJlcPackageFromFootprinterString("dpak")).toBe("TO-252")
+  expect(getJlcPackageFromFootprinterString("d2pak")).toBe("TO-263")
+  // Plain TO names are kept (better coverage on the diodes table)
+  expect(getJlcPackageFromFootprinterString("to252")).toBe("TO-252")
+  expect(getJlcPackageFromFootprinterString("to263")).toBe("TO-263")
+})
+
 test("already-formatted and complex footprinter strings are unchanged", () => {
   expect(getJlcPackageFromFootprinterString("SOT-23")).toBe("SOT-23")
   expect(getJlcPackageFromFootprinterString("SOD-123")).toBe("SOD-123")
