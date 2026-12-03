@@ -24,6 +24,35 @@ const isPinRowFootprinterString = (footprinterString?: string): boolean =>
   typeof footprinterString === "string" &&
   /^pinrow\d+(?:_|$)/i.test(footprinterString.trim())
 
+const parsePinHeaderRowsFromFootprinterString = (
+  footprinterString?: string,
+): number | undefined => {
+  const match = footprinterString?.match(/(?:^|_)rows(\d+)(?:_|$)/i)
+  if (!match) return undefined
+  const parsed = Number(match[1])
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
+}
+
+const resolveExpectedNumRows = (
+  sourceComponent: Record<string, unknown>,
+  footprinterString?: string,
+): number | undefined => {
+  const explicit =
+    sourceComponent.num_rows ?? sourceComponent.numRows ?? sourceComponent.rows
+  if (
+    typeof explicit === "number" &&
+    Number.isInteger(explicit) &&
+    explicit > 0
+  ) {
+    return explicit
+  }
+  const fromFootprint =
+    parsePinHeaderRowsFromFootprinterString(footprinterString)
+  if (fromFootprint !== undefined) return fromFootprint
+  if (isPinRowFootprinterString(footprinterString)) return 1
+  return undefined
+}
+
 const isRightAngleFootprinterString = (footprinterString?: string): boolean =>
   typeof footprinterString === "string" &&
   /(?:^|_)right_?angle(?:_|$)/i.test(footprinterString.trim())
@@ -118,6 +147,10 @@ export const filterPinHeaderParts = <T extends Record<string, unknown>>(
     sourceComponent,
     footprinterString,
   )
+  const expectedNumRows = resolveExpectedNumRows(
+    sourceComponent,
+    footprinterString,
+  )
   const wantsSmd =
     sourceComponent.is_smd === true ||
     sourceComponent.smd === true ||
@@ -135,6 +168,13 @@ export const filterPinHeaderParts = <T extends Record<string, unknown>>(
       typeof expectedRightAngle === "boolean" &&
       typeof header.is_right_angle === "boolean" &&
       header.is_right_angle !== expectedRightAngle
+    ) {
+      return false
+    }
+    if (
+      typeof expectedNumRows === "number" &&
+      typeof header.num_rows === "number" &&
+      header.num_rows !== expectedNumRows
     ) {
       return false
     }

@@ -230,4 +230,46 @@ describe("pin header orientation and mounting filters", () => {
     )
     expect(smdStraight.map((h) => h.lcsc)).toEqual([780060, 3320166, 5383111])
   })
+
+  test("filters multi-row headers for single-row pinrow footprints and respects _rowsN", () => {
+    const rowMixedCatalog = [
+      {
+        lcsc: 160338,
+        package: "插件,P=2.54mm",
+        mounting_style: "Direct Insert",
+        description: "2x2P 2.54mm Pin Header",
+        is_right_angle: false,
+        num_rows: 2,
+      },
+      {
+        lcsc: 66690,
+        package: "插件,P=2.54mm",
+        mounting_style: "Direct Insert",
+        description: "1x4P 2.54mm Pin Header",
+        is_right_angle: false,
+        num_rows: 1,
+      },
+    ]
+
+    const singleRow = filterPinHeaderParts(
+      rowMixedCatalog,
+      { ftype: "simple_pin_header", pin_count: 4 },
+      "pinrow4",
+    )
+    expect(singleRow.map((h) => h.lcsc)).toEqual([66690])
+
+    const explicitTwoRow = filterPinHeaderParts(
+      rowMixedCatalog,
+      { ftype: "simple_pin_header", pin_count: 4 },
+      "pinrow4_rows2",
+    )
+    expect(explicitTwoRow.map((h) => h.lcsc)).toEqual([160338])
+
+    const nonPinrowUnfiltered = filterPinHeaderParts(
+      rowMixedCatalog,
+      { ftype: "simple_pin_header", pin_count: 4 },
+      "2x2_p2.54",
+    )
+    expect(nonPinrowUnfiltered.map((h) => h.lcsc)).toEqual([160338, 66690])
+  })
 })
