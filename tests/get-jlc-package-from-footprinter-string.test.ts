@@ -42,6 +42,29 @@ test("explicit table covers names a generic rule cannot derive", () => {
   expect(getJlcPackageFromFootprinterString("to263")).toBe("TO-263")
 })
 
+test("non-canonical spellings are normalized", () => {
+  // Per PR #88 review: users write these variants in footprint props
+  expect(getJlcPackageFromFootprinterString("SOT23")).toBe("SOT-23")
+  expect(getJlcPackageFromFootprinterString("sot-23")).toBe("SOT-23")
+  expect(getJlcPackageFromFootprinterString(" sot23 ")).toBe("SOT-23")
+  expect(getJlcPackageFromFootprinterString("sot23_3p")).toBe("SOT-23-3")
+  expect(getJlcPackageFromFootprinterString("sot23_5p")).toBe("SOT-23-5")
+  expect(getJlcPackageFromFootprinterString("sot23_6p")).toBe("SOT-23-6")
+  expect(getJlcPackageFromFootprinterString("sot23_3")).toBe("SOT-23-3")
+  expect(getJlcPackageFromFootprinterString("SOIC8")).toBe("SOIC-8")
+  // sot_23 is intentionally NOT mapped: footprinter parses it as a generic
+  // 6-pin sot, mapping it to SOT-23 would put a 3-pin part on 6 pads
+  expect(getJlcPackageFromFootprinterString("sot_23")).toBe("sot_23")
+  // complex footprinter strings must survive normalization untouched
+  expect(
+    getJlcPackageFromFootprinterString(
+      "pinrow6_rows1_p2.54mm_id1mm_od1.5mm_female",
+    ),
+  ).toBe("pinrow6_rows1_p2.54mm_id1mm_od1.5mm_female")
+  expect(getJlcPackageFromFootprinterString("2x4_p2.54")).toBe("2x4_p2.54")
+  expect(getJlcPackageFromFootprinterString("10k")).toBe("10k")
+})
+
 test("already-formatted and complex footprinter strings are unchanged", () => {
   expect(getJlcPackageFromFootprinterString("SOT-23")).toBe("SOT-23")
   expect(getJlcPackageFromFootprinterString("SOD-123")).toBe("SOD-123")

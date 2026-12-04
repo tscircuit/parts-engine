@@ -16,6 +16,10 @@ export const getJlcPackageFromFootprinterString = (
     return footprinterString.replace(/cap/g, "")
   }
 
+  // Normalize once before both lookups: accepts SOT23 / sot-23 / " sot23" /
+  // sot23_3p style spellings (per PR #88 review discussion)
+  const normalized = footprinterString.trim().toLowerCase()
+
   // Explicit table for package names a generic rule cannot derive
   // (verified against live jlcsearch, see PR discussion)
   const explicitPackages: Record<string, string> = {
@@ -28,15 +32,14 @@ export const getJlcPackageFromFootprinterString = (
     to252: "TO-252",
     to263: "TO-263",
   }
-  const explicit = explicitPackages[footprinterString.toLowerCase()]
+  const explicit = explicitPackages[normalized]
   if (explicit !== undefined) {
     return explicit
   }
 
-  // "sot23" -> "SOT-23", "sot23_6" -> "SOT-23-6", "qfn32" -> "QFN-32"
-  const nonPassiveMatch = footprinterString.match(
-    /^([a-z]+)(\d+)(?:[_-](\d+))?$/,
-  )
+  // "sot23" -> "SOT-23", "sot23_6" -> "SOT-23-6", "qfn32" -> "QFN-32",
+  // "SOT23" / "sot-23" / "sot23_3p" also normalize to the same results
+  const nonPassiveMatch = normalized.match(/^([a-z]+)-?(\d+)(?:[_-](\d+)p?)?$/)
   if (nonPassiveMatch) {
     const letters = nonPassiveMatch[1]
     const firstNumber = nonPassiveMatch[2]
