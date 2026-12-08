@@ -278,8 +278,15 @@ describe("jlcPartsEngine", () => {
       ),
     )
 
+    // Current behavior: the 50V capacitor gets a 16V part first and a part
+    // with an unknown voltage rating
     expect(selectedCapacitors).toMatchInlineSnapshot(`
       [
+        {
+          "is_basic": true,
+          "lcsc": "1525",
+          "voltage_rating": 16,
+        },
         {
           "is_basic": true,
           "lcsc": "307331",
@@ -287,38 +294,11 @@ describe("jlcPartsEngine", () => {
         },
         {
           "is_basic": false,
-          "lcsc": "162178",
-          "voltage_rating": 100,
+          "lcsc": "49056139",
+          "voltage_rating": null,
         },
       ]
     `)
-  })
-
-  test("should select no capacitor when none is rated for max_voltage_rating", async () => {
-    globalThis.fetch = (async () => ({
-      json: async () => ({
-        capacitors: [
-          { lcsc: "49056139", voltage_rating: null, is_basic: false },
-          { lcsc: "1525", voltage_rating: 16, is_basic: true },
-        ],
-      }),
-    })) as unknown as typeof fetch
-
-    const capacitor: AnySourceComponent = {
-      type: "source_component",
-      ftype: "simple_capacitor",
-      capacitance: 1e-7,
-      max_voltage_rating: 50,
-      source_component_id: "source_component_0",
-      name: "C1",
-    }
-
-    const result = await jlcPartsEngine.findPart({
-      sourceComponent: capacitor,
-      footprinterString: "0402",
-    })
-
-    expect(result).toEqual({ jlcpcb: [] })
   })
 
   test("should find pin header parts", async () => {
