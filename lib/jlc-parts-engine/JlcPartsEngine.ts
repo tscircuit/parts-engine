@@ -115,6 +115,7 @@ export class JlcPcbPartsEngine implements PartsEngine {
       const { capacitors } = await this.getJlcPartsCached("capacitors", {
         capacitance: sourceComponent.capacitance,
         package: jlcpcbPackage,
+        voltage_rating_min: sourceComponent.max_voltage_rating,
       })
 
       return {

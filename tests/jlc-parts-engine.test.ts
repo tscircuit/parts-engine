@@ -276,19 +276,15 @@ describe("jlcPartsEngine", () => {
     })
     const capacitorUrl = getFirstFetchedUrl(fetchedUrls)
 
-    // Current behavior: the rating is not sent, so the 50V capacitor gets a
-    // 16V part first and a part with an unknown voltage rating
     expect({
       requestedVoltageRatingMin:
         capacitorUrl.searchParams.get("voltage_rating_min"),
       selectedSupplierPartNumbers: result.jlcpcb,
     }).toMatchInlineSnapshot(`
       {
-        "requestedVoltageRatingMin": null,
+        "requestedVoltageRatingMin": "50",
         "selectedSupplierPartNumbers": [
-          "C2345",
           "C6789",
-          "C0123",
         ],
       }
     `)
