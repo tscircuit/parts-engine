@@ -17,6 +17,7 @@ import {
   isCompatiblePcbMountJstConnector,
 } from "./get-jst-connector-search-config"
 import { getPinHeaderSearchParams } from "./get-pin-header-search-params"
+import { isCapacitorRatedForVoltage } from "./is-capacitor-rated-for-voltage"
 import {
   createJlcPartsFetcher,
   withBasicPartPreference,
@@ -116,9 +117,15 @@ export class JlcPcbPartsEngine implements PartsEngine {
         capacitance: sourceComponent.capacitance,
         package: jlcpcbPackage,
       })
+      const sufficientlyRatedCapacitors = capacitors?.filter((capacitor: any) =>
+        isCapacitorRatedForVoltage(
+          capacitor,
+          sourceComponent.max_voltage_rating,
+        ),
+      )
 
       return {
-        jlcpcb: withBasicPartPreference(capacitors)
+        jlcpcb: withBasicPartPreference(sufficientlyRatedCapacitors)
           .map((c: any) => `C${c.lcsc}`)
           .slice(0, 3),
       }
