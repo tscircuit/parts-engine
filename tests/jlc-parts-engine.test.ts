@@ -246,6 +246,61 @@ describe("jlcPartsEngine", () => {
     })
   })
 
+  test("should only select capacitors rated for max_voltage_rating", async () => {
+    // Reduced from the jlcsearch response for 100nF 0402 capacitors
+    const capacitorCandidates = [
+      { lcsc: "49056139", voltage_rating: null, is_basic: false },
+      { lcsc: "1525", voltage_rating: 16, is_basic: true },
+      { lcsc: "162178", voltage_rating: 100, is_basic: false },
+      { lcsc: "307331", voltage_rating: 50, is_basic: true },
+    ]
+    globalThis.fetch = (async () => ({
+      json: async () => ({ capacitors: capacitorCandidates }),
+    })) as unknown as typeof fetch
+
+    const capacitor: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_capacitor",
+      capacitance: 1e-7,
+      max_voltage_rating: 50,
+      source_component_id: "source_component_0",
+      name: "C1",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: capacitor,
+      footprinterString: "0402",
+    })
+    const selectedCapacitors = result.jlcpcb?.map((supplierPartNumber) =>
+      capacitorCandidates.find(
+        (capacitorCandidate) =>
+          `C${capacitorCandidate.lcsc}` === supplierPartNumber,
+      ),
+    )
+
+    // Current behavior: the 50V capacitor gets a 16V part first and a part
+    // with an unknown voltage rating
+    expect(selectedCapacitors).toMatchInlineSnapshot(`
+      [
+        {
+          "is_basic": true,
+          "lcsc": "1525",
+          "voltage_rating": 16,
+        },
+        {
+          "is_basic": true,
+          "lcsc": "307331",
+          "voltage_rating": 50,
+        },
+        {
+          "is_basic": false,
+          "lcsc": "49056139",
+          "voltage_rating": null,
+        },
+      ]
+    `)
+  })
+
   test("should find pin header parts", async () => {
     const header: AnySourceComponent = {
       type: "source_component",
