@@ -7,6 +7,14 @@ import {
 } from "./digikey-parts-cache"
 import type { DigiKeyPartsEngineOptions, DigiKeySearchPart } from "./types"
 
+// DigiKey's keyword search matches "4.7k" and "1M" but not "4700" or "1000000"
+const formatResistance = (ohms: number | undefined) => {
+  if (ohms === undefined) return undefined
+  if (ohms >= 1e6) return `${Number((ohms / 1e6).toPrecision(12))}M`
+  if (ohms >= 1e3) return `${Number((ohms / 1e3).toPrecision(12))}k`
+  return ohms
+}
+
 export class DigiKeyPartsEngine implements PartsEngine {
   private readonly platformFetch: DigiKeyPartsEngineOptions["platformFetch"]
   private readonly apiBaseUrl: string | undefined
@@ -61,7 +69,7 @@ export class DigiKeyPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_resistor") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/resistors/list", "resistors", {
-          resistance: sourceComponent.resistance,
+          resistance: formatResistance(sourceComponent.resistance),
           package: packageName,
         }),
       )
@@ -89,7 +97,7 @@ export class DigiKeyPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_potentiometer") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/potentiometers/list", "potentiometers", {
-          resistance: sourceComponent.max_resistance,
+          resistance: formatResistance(sourceComponent.max_resistance),
           package: packageName,
         }),
       )

@@ -49,7 +49,7 @@ describe("DigiKeyPartsEngine", () => {
     const request = requests[0]
     if (!request) throw new Error("Expected one DigiKey search request")
     expect(request.pathname).toBe("/resistors/list")
-    expect(request.searchParams.get("resistance")).toBe("10000")
+    expect(request.searchParams.get("resistance")).toBe("10k")
     expect(request.searchParams.get("package")).toBe("0402")
     expect(request.searchParams.get("json")).toBe("true")
   })
@@ -77,5 +77,36 @@ describe("DigiKeyPartsEngine", () => {
     await engine.findPart(params)
     await engine.findPart(params)
     expect(calls).toBe(1)
+  })
+
+  it("sends potentiometer resistance as 4.7k and 2.2M", async () => {
+    const requests: URL[] = []
+    const engine = new DigiKeyPartsEngine({
+      apiBaseUrl: "https://digikey.example.test",
+      platformFetch: async (input) => {
+        requests.push(new URL(String(input)))
+        return new Response(JSON.stringify({ potentiometers: [] }), {
+          status: 200,
+        })
+      },
+    })
+
+    for (const max_resistance of [4_700, 2_200_000]) {
+      await engine.findPart({
+        sourceComponent: {
+          type: "source_component",
+          source_component_id: "source_component_0",
+          name: "RV1",
+          ftype: "simple_potentiometer",
+          max_resistance,
+        },
+        footprinterString: "0603",
+      })
+    }
+
+    expect(requests.map((r) => r.searchParams.get("resistance"))).toEqual([
+      "4.7k",
+      "2.2M",
+    ])
   })
 })
