@@ -1,5 +1,6 @@
 import type { PartsEngine } from "@tscircuit/props"
 import { getJlcpcbPackageName } from "../footprint-translators"
+import { formatSupplierCapacitance } from "../format-supplier-capacitance"
 import { getPinHeaderSearchParams } from "../jlc-parts-engine/get-pin-header-search-params"
 import {
   getMouserPartsCached,
@@ -70,7 +71,7 @@ export class MouserPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_capacitor") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/capacitors/list", "capacitors", {
-          capacitance: sourceComponent.capacitance,
+          capacitance: formatSupplierCapacitance(sourceComponent.capacitance),
           package: packageName,
         }),
       )
