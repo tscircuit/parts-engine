@@ -33,7 +33,7 @@ export class JlcPcbPartsEngine implements PartsEngine {
   private readonly getJlcPartsCached: ReturnType<typeof createJlcPartsFetcher>
 
   private readonly includeDatasheetInformation: boolean
-  private readonly fetchDatasheetInformation: FetchDatasheetInformation
+  readonly fetchDatasheetInformation: FetchDatasheetInformation
 
   constructor({
     platformFetch: defaultPlatformFetch,
