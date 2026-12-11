@@ -289,6 +289,12 @@ export class JlcPcbPartsEngine implements PartsEngine {
     ) {
       const { fuses } = await this.getJlcPartsCached("fuses", {
         package: jlcpcbPackage,
+        // jlcsearch matches the rating exactly, so 350mA (0.35000000000000003
+        // after unit conversion) is rounded to 0.35
+        current_rating:
+          sourceComponent.current_rating_amps === undefined
+            ? undefined
+            : Number(sourceComponent.current_rating_amps.toPrecision(12)),
       })
       return {
         jlcpcb: withBasicPartPreference(fuses)

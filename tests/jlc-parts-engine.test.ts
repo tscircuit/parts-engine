@@ -71,6 +71,26 @@ describe("jlcPartsEngine", () => {
           }),
         } as Response
       }
+      if (url.includes("/fuses/")) {
+        const requestedCurrentRating = new URL(url).searchParams.get(
+          "current_rating",
+        )
+        const fuseCandidates = [
+          { lcsc: "2830235", current_rating: 0.05 },
+          { lcsc: "70073", current_rating: 0.35 },
+          { lcsc: "57525", current_rating: 5 },
+        ]
+        return {
+          json: async () => ({
+            fuses: requestedCurrentRating
+              ? fuseCandidates.filter(
+                  (fuse) =>
+                    fuse.current_rating === Number(requestedCurrentRating),
+                )
+              : fuseCandidates,
+          }),
+        } as Response
+      }
       if (url.includes("/chips/")) {
         return {
           json: async () => ({
@@ -387,6 +407,64 @@ describe("jlcPartsEngine", () => {
         "requestedColorFilter": "green",
         "selectedSupplierPartNumbers": [
           "C111111",
+        ],
+      }
+    `)
+  })
+
+  test("passes the requested 5A fuse current rating to jlcsearch", async () => {
+    const fuse: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_fuse",
+      current_rating_amps: 5,
+      voltage_rating_volts: 32,
+      source_component_id: "source_component_0",
+      name: "F1",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: fuse,
+      footprinterString: "1206",
+    })
+    const fuseUrl = getFirstFetchedUrl(fetchedUrls)
+
+    expect({
+      requestedCurrentRating: fuseUrl.searchParams.get("current_rating"),
+      selectedSupplierPartNumbers: result.jlcpcb,
+    }).toMatchInlineSnapshot(`
+      {
+        "requestedCurrentRating": "5",
+        "selectedSupplierPartNumbers": [
+          "C57525",
+        ],
+      }
+    `)
+  })
+
+  test("sends a 350mA fuse current rating as 0.35", async () => {
+    const fuse: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_fuse",
+      current_rating_amps: 0.35000000000000003,
+      voltage_rating_volts: 32,
+      source_component_id: "source_component_0",
+      name: "F1",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: fuse,
+      footprinterString: "1206",
+    })
+    const fuseUrl = getFirstFetchedUrl(fetchedUrls)
+
+    expect({
+      requestedCurrentRating: fuseUrl.searchParams.get("current_rating"),
+      selectedSupplierPartNumbers: result.jlcpcb,
+    }).toMatchInlineSnapshot(`
+      {
+        "requestedCurrentRating": "0.35",
+        "selectedSupplierPartNumbers": [
+          "C70073",
         ],
       }
     `)
