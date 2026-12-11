@@ -135,6 +135,7 @@ export class MouserPartsEngine implements PartsEngine {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/leds/list", "leds", {
           package: packageName,
+          color: sourceComponent.color,
         }),
       )
     }
