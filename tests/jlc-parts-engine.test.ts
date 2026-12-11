@@ -78,10 +78,40 @@ describe("jlcPartsEngine", () => {
           }),
         } as Response
       }
-      if (url.includes("/transistors/")) {
+      if (url.includes("/bjt_transistors/")) {
         return {
           json: async () => ({
-            transistors: [{ lcsc: "6789" }, { lcsc: "0123" }, { lcsc: "4567" }],
+            bjt_transistors: [
+              {
+                lcsc: "6789",
+                description: "1 NPN 100mA 45V NPN SOT-23 Bipolar (BJT) ROHS",
+                attributes: '{"Transistor Type":"NPN","Number":"1 NPN"}',
+              },
+              {
+                lcsc: "444726",
+                description: "1 PNP 1.5A 25V PNP SOT-23 Bipolar (BJT) ROHS",
+                attributes: '{"Transistor Type":"PNP","Number":"1 PNP"}',
+              },
+              {
+                lcsc: "0123",
+                description: "1 NPN 500mA 45V SOT-23 Bipolar (BJT) ROHS",
+                attributes: { type: "NPN" },
+              },
+              {
+                lcsc: "9999",
+                description: "1 NPN, 1 PNP Complementary SOT-363 BJT ROHS",
+                attributes: '{"Transistor Type":"NPN, PNP"}',
+              },
+              {
+                lcsc: "8888",
+                description: "BJT Seven channels DIP-16 Darlington Array ROHS",
+                attributes: '{"Type":"BJT"}',
+              },
+              {
+                lcsc: "4567",
+                description: "1 NPN 100MHz 65V NPN SOT-23 Bipolar (BJT) ROHS",
+              },
+            ],
           }),
         } as Response
       }
@@ -113,7 +143,42 @@ describe("jlcPartsEngine", () => {
       if (url.includes("/mosfets/")) {
         return {
           json: async () => ({
-            mosfets: [{ lcsc: "0123" }, { lcsc: "4567" }, { lcsc: "8901" }],
+            mosfets: [
+              {
+                lcsc: "0123",
+                description: "1 N-channel 300mA 60V SOT-23 MOSFETs ROHS",
+                attributes: '{"Type":"1 N-Channel","Number":"1 N-channel"}',
+              },
+              {
+                lcsc: "2938368",
+                description: "1 P-Channel 4.2A 30V SOT-23 MOSFETs ROHS",
+                attributes: '{"Type":"1 Piece P-Channel"}',
+              },
+              {
+                lcsc: "4567",
+                description: "1 N-channel 5A 100V SOT-23 MOSFETs ROHS",
+                attributes: { Type: "N Channel" },
+              },
+              {
+                lcsc: "7777",
+                description: "1 N-Channel, 1 P-Channel Dual MOSFETs ROHS",
+                attributes: '{"Type":"N-Channel, P-Channel"}',
+              },
+              {
+                lcsc: "6666",
+                description: "N-Channel Depletion Mode 60V SOT-23 MOSFETs ROHS",
+                attributes: '{"Type":"N-Channel"}',
+              },
+              {
+                lcsc: "5555",
+                description: "Low Side High Side Gate Driver SOIC-6 ROHS",
+                attributes: '{"Type":"-"}',
+              },
+              {
+                lcsc: "8901",
+                description: "1 N-Channel 2A 30V SOT-23 MOSFETs ROHS",
+              },
+            ],
           }),
         } as Response
       }
@@ -445,6 +510,65 @@ describe("jlcPartsEngine", () => {
     expect(result).toEqual({
       jlcpcb: ["C6789", "C0123", "C4567"],
     })
+
+    const transistorUrl = getFirstFetchedUrl(fetchedUrls)
+    expect(transistorUrl.pathname).toBe("/bjt_transistors/list")
+    expect(transistorUrl.searchParams.get("package")).toBe("SOT-23")
+  })
+
+  test("filters BJT transistors by PNP polarity and skips mismatched or unknown rows", async () => {
+    const transistor: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_transistor",
+      transistor_type: "pnp",
+      source_component_id: "source_component_0",
+      name: "Q2",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: transistor,
+      footprinterString: "SOT-23",
+    })
+
+    expect(result).toEqual({
+      jlcpcb: ["C444726"],
+    })
+  })
+
+  test("returns no transistor part when jlcsearch rows have unknown or wrong polarity", async () => {
+    globalThis.fetch = Object.assign(
+      async () =>
+        Response.json({
+          bjt_transistors: [
+            {
+              lcsc: "181164",
+              description: "1 NPN 100mA 45V SOT-23 Bipolar (BJT) ROHS",
+              attributes: '{"Transistor Type":"NPN"}',
+            },
+            {
+              lcsc: "18723564",
+              description: "BJT Seven channels DIP-16 Darlington Array ROHS",
+              attributes: '{"Type":"BJT"}',
+            },
+          ],
+        }),
+      { preconnect: globalThis.fetch.preconnect },
+    )
+
+    const transistor: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_transistor",
+      transistor_type: "pnp",
+      source_component_id: "source_component_0",
+      name: "Q3",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: transistor,
+      footprinterString: "SOT-23",
+    })
+
+    expect(result).toEqual({ jlcpcb: [] })
   })
 
   test("should find power source parts", async () => {
@@ -523,6 +647,81 @@ describe("jlcPartsEngine", () => {
     expect(result).toEqual({
       jlcpcb: ["C0123", "C4567", "C8901"],
     })
+  })
+
+  test("filters MOSFET parts by P-channel polarity and depletion mode", async () => {
+    const pChannelMosfet: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_mosfet",
+      mosfet_mode: "enhancement",
+      channel_type: "p",
+      source_component_id: "source_component_0",
+      name: "M2",
+    }
+
+    const pChannelResult = await jlcPartsEngine.findPart({
+      sourceComponent: pChannelMosfet,
+      footprinterString: "SOT-23",
+    })
+
+    expect(pChannelResult).toEqual({
+      jlcpcb: ["C2938368"],
+    })
+
+    const depletionMosfet: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_mosfet",
+      mosfet_mode: "depletion",
+      channel_type: "n",
+      source_component_id: "source_component_1",
+      name: "M3",
+    }
+
+    const depletionResult = await jlcPartsEngine.findPart({
+      sourceComponent: depletionMosfet,
+      footprinterString: "SOT-23",
+    })
+
+    expect(depletionResult).toEqual({
+      jlcpcb: ["C6666"],
+    })
+  })
+
+  test("returns no MOSFET part when jlcsearch rows do not match requested polarity", async () => {
+    globalThis.fetch = Object.assign(
+      async () =>
+        Response.json({
+          mosfets: [
+            {
+              lcsc: "3008053",
+              description: "1 N-channel 300mA 60V SOT-23 MOSFETs ROHS",
+              attributes: '{"Type":"1 N-Channel"}',
+            },
+            {
+              lcsc: "456289",
+              description: "Low Side High Side Gate Driver SOIC-6 ROHS",
+              attributes: '{"Type":"-"}',
+            },
+          ],
+        }),
+      { preconnect: globalThis.fetch.preconnect },
+    )
+
+    const pChannelMosfet: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_mosfet",
+      mosfet_mode: "enhancement",
+      channel_type: "p",
+      source_component_id: "source_component_0",
+      name: "M4",
+    }
+
+    const result = await jlcPartsEngine.findPart({
+      sourceComponent: pChannelMosfet,
+      footprinterString: "SOT-23",
+    })
+
+    expect(result).toEqual({ jlcpcb: [] })
   })
 
   test("should find resonator parts", async () => {
