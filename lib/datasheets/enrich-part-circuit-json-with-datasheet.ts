@@ -1,5 +1,6 @@
 import type { AnyCircuitElement } from "circuit-json"
 import type { PlatformFetch } from "../platform-fetch"
+import { normalizeChipName } from "./normalize-chip-name"
 import { reconcileDatasheetCircuitJson } from "./reconcile-datasheet-circuit-json"
 import type { FetchDatasheetInformation } from "./types"
 
@@ -25,8 +26,8 @@ export async function enrichPartCircuitJsonWithDatasheet(
   if (
     manufacturerPartNumber &&
     importedManufacturerPartNumber &&
-    manufacturerPartNumber.trim().toLowerCase() !==
-      importedManufacturerPartNumber.trim().toLowerCase()
+    normalizeChipName(manufacturerPartNumber) !==
+      normalizeChipName(importedManufacturerPartNumber)
   ) {
     throw new Error(
       `Cannot load datasheet attributes for ${manufacturerPartNumber}: imported part is ${importedManufacturerPartNumber}`,
