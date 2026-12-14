@@ -17,6 +17,18 @@ export const toSourcePinAttributes = (
     can_use_open_emitter: attributes.canUseOpenEmitter,
     is_using_open_emitter: attributes.isUsingOpenEmitter,
     is_gpio: attributes.isGpio,
+    is_software_control: attributes.isSoftwareControl,
+    controlled_power_pins: attributes.controlledPowerPins,
+    requires_decoupling_capacitor: attributes.requiresDecouplingCapacitor,
+    decoupling_ground_pin: attributes.decouplingGroundPin,
+    min_decoupling_capacitance:
+      source_pin_attributes.shape.min_decoupling_capacitance.parse(
+        attributes.minDecouplingCapacitance,
+      ),
+    max_decoupling_capacitance:
+      source_pin_attributes.shape.max_decoupling_capacitance.parse(
+        attributes.maxDecouplingCapacitance,
+      ),
     highlight_color: attributes.highlightColor,
     must_be_connected: attributes.mustBeConnected,
     provides_power: attributes.providesPower,

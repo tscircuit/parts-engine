@@ -1,0 +1,79 @@
+import { expect, test } from "bun:test"
+import {
+  createDatasheetInformationLoader,
+  reconcileDatasheetCircuitJson,
+} from "../index"
+
+test("API hardware requirements survive loading, unit conversion, and project overrides", async () => {
+  const load = createDatasheetInformationLoader({
+    platformFetch: async () =>
+      Response.json({
+        datasheet: {
+          datasheet_id: "00000000-0000-4000-8000-000000000001",
+          chip_name: "TPS63001DRCR",
+          pin_information: [
+            {
+              pin_number: "1",
+              name: ["VOUT"],
+              description: "Output",
+              capabilities: [],
+            },
+            {
+              pin_number: "9",
+              name: ["GND"],
+              description: "Ground",
+              capabilities: [],
+            },
+          ],
+          pin_attributes: {
+            pin1: {
+              requiresDecouplingCapacitor: true,
+              decouplingGroundPin: "pin9",
+              minDecouplingCapacitance: "10uF",
+            },
+            pin9: { requiresGround: true },
+          },
+        },
+      }),
+  })
+  const datasheet = await load({ manufacturerPartNumber: "TPS63001DRCR" })
+  expect(datasheet).toBeDefined()
+  const result = reconcileDatasheetCircuitJson({
+    circuitJson: [
+      {
+        type: "source_component",
+        ftype: "simple_chip",
+        source_component_id: "regulator",
+        name: "U1",
+        manufacturer_part_number: "TPS63001DRCR",
+      },
+      {
+        type: "source_port",
+        source_port_id: "out",
+        source_component_id: "regulator",
+        name: "VOUT",
+        pin_number: 1,
+        requires_decoupling_capacitor: false,
+        min_decoupling_capacitance: 1e-6,
+      },
+      {
+        type: "source_port",
+        source_port_id: "gnd",
+        source_component_id: "regulator",
+        name: "GND",
+        pin_number: 9,
+      },
+    ],
+    datasheetCircuitJson: datasheet!.circuitJson,
+    attributePriority: "existing",
+  })
+  expect(
+    result.circuitJson.find(
+      (port) => port.type === "source_port" && port.pin_number === 1,
+    ),
+  ).toMatchObject({
+    requires_decoupling_capacitor: true,
+    decoupling_ground_pin: "pin9",
+    min_decoupling_capacitance: 10e-6,
+  })
+})

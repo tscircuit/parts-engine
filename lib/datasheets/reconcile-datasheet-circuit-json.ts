@@ -1,3 +1,4 @@
+import { mergeRequiredPinAttributes } from "./merge-required-pin-attributes"
 import {
   source_pin_attributes,
   type AnyCircuitElement,
@@ -170,7 +171,13 @@ export const reconcileDatasheetCircuitJson = ({
       return element
     }
     return attributePriority === "existing"
-      ? { ...element, ...attributes, ...getSourcePinAttributes(element) }
+      ? {
+          ...element,
+          ...mergeRequiredPinAttributes({
+            existing: getSourcePinAttributes(element),
+            datasheet: attributes,
+          }),
+        }
       : { ...element, ...attributes }
   })
   const internalGroups =

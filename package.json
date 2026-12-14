@@ -12,7 +12,7 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@tscircuit/props": "^0.0.694",
+    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@7e94c054cc3bd46aafe378226980c477a8a17063",
     "@types/bun": "latest",
     "circuit-json": "^0.0.526",
     "easyeda": "^0.0.389",
@@ -27,5 +27,9 @@
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "overrides": {
+    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@7e94c054cc3bd46aafe378226980c477a8a17063",
+    "circuit-json": "https://pkg.pr.new/circuit-json@2cf3bda1907bcac7cfbb8979fb8c69e754ea48da"
   }
 }
