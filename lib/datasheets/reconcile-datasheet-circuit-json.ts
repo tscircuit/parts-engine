@@ -1,4 +1,8 @@
-import { mergeRequiredPinAttributes } from "./merge-required-pin-attributes"
+import { resolveDatasheetPinReferences } from "./resolve-datasheet-pin-references"
+import {
+  mergeSourcePinAttributes,
+  type SourcePortId,
+} from "@tscircuit/circuit-json-util"
 import {
   source_pin_attributes,
   type AnyCircuitElement,
@@ -90,8 +94,12 @@ export const reconcileDatasheetCircuitJson = ({
     const name = key ?? port.name
     index.set(name, [...(index.get(name) ?? []), port])
   }
-  const used = new Set<string>()
-  const importedIdsByDatasheetId = new Map<string, string[]>()
+  const used = new Set<SourcePortId>()
+  const importedIdsByDatasheetId = new Map<SourcePortId, SourcePortId[]>()
+  const inheritedPinAttributesBySourcePortId = new Map<
+    SourcePortId,
+    SourcePinAttributes
+  >()
   const result: DatasheetReconciliation = {
     circuitJson: [],
     matchedSourcePortIds: [],
@@ -170,12 +178,38 @@ export const reconcileDatasheetCircuitJson = ({
       result.missingAttributeSourcePortIds.push(element.source_port_id)
       return element
     }
+    inheritedPinAttributesBySourcePortId.set(element.source_port_id, attributes)
+    return element
+  })
+  const pinReferenceContext = {
+    datasheetSourcePorts: datasheetPorts,
+    importedSourcePortIdsByDatasheetSourcePortId: importedIdsByDatasheetId,
+    targetSourcePortsById: new Map<SourcePortId, SourcePort>(
+      circuitJson
+        .filter(
+          (element): element is SourcePort =>
+            element.type === "source_port" &&
+            element.source_component_id === target.source_component_id,
+        )
+        .map((port) => [port.source_port_id, port]),
+    ),
+  }
+  result.circuitJson = result.circuitJson.map((element) => {
+    if (element.type !== "source_port") return element
+    const inherited = inheritedPinAttributesBySourcePortId.get(
+      element.source_port_id,
+    )
+    if (!inherited) return element
+    const attributes = resolveDatasheetPinReferences(
+      inherited,
+      pinReferenceContext,
+    )
     return attributePriority === "existing"
       ? {
           ...element,
-          ...mergeRequiredPinAttributes({
-            existing: getSourcePinAttributes(element),
-            datasheet: attributes,
+          ...mergeSourcePinAttributes({
+            declared: getSourcePinAttributes(element),
+            inherited: attributes,
           }),
         }
       : { ...element, ...attributes }
