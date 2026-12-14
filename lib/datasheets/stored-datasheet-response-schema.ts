@@ -1,5 +1,22 @@
-import { commonComponentProps } from "@tscircuit/props"
+import { pinAttributeMap } from "@tscircuit/props"
 import { z } from "zod"
+
+// Legacy API reads may contain project settings. Import component capabilities,
+// never silently activate firmware behavior from reusable datasheet records.
+const datasheetPinAttributes = pinAttributeMap.omit({
+  isUsingTriState: true,
+  isUsingOpenCollector: true,
+  isUsingOpenEmitter: true,
+  isUsingInternalPullup: true,
+  isUsingInternalPulldown: true,
+  isUsingOpenDrain: true,
+  isUsingPushPull: true,
+  activeCapability: true,
+  activeCapabilities: true,
+  includeInBoardPinout: true,
+  highlightColor: true,
+  firmwareControlMode: true,
+})
 
 export const storedDatasheetResponseSchema = z.object({
   datasheet: z.object({
@@ -20,7 +37,7 @@ export const storedDatasheetResponseSchema = z.object({
     internally_connected_pins: z
       .array(z.array(z.union([z.string(), z.number()])))
       .nullish(),
-    pin_attributes: commonComponentProps.shape.pinAttributes.nullable(),
+    pin_attributes: z.record(datasheetPinAttributes).nullish(),
     footprinter_string: z.string().nullish(),
     generated_tsx: z.string().nullish(),
   }),

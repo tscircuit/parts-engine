@@ -77,3 +77,66 @@ test("API hardware requirements survive loading, unit conversion, and project ov
     min_decoupling_capacitance: 10e-6,
   })
 })
+
+test("shared datasheets preserve capabilities without selecting project firmware settings", async () => {
+  const load = createDatasheetInformationLoader({
+    platformFetch: async () =>
+      Response.json({
+        datasheet: {
+          datasheet_id: "00000000-0000-4000-8000-000000000002",
+          chip_name: "EXAMPLE-MCU",
+          pin_attributes: {
+            pin1: {
+              isGpio: true,
+              capabilities: ["i2c_sda"],
+              activeCapability: "i2c_sda",
+              isUsingOpenDrain: true,
+              canUseOpenDrain: true,
+              firmwareControlMode: "fixed_high",
+            },
+          },
+        },
+      }),
+  })
+  const datasheet = await load({ manufacturerPartNumber: "EXAMPLE-MCU" })
+  const port = datasheet!.circuitJson.find(
+    (element) => element.type === "source_port",
+  )!
+  expect(port).toMatchObject({
+    is_gpio: true,
+    supports_i2c_sda: true,
+    can_use_open_drain: true,
+  })
+  expect("is_configured_for_i2c_sda" in port).toBe(false)
+  expect("is_using_open_drain" in port).toBe(false)
+  expect("firmware_control_mode" in port).toBe(false)
+  const result = reconcileDatasheetCircuitJson({
+    circuitJson: [
+      {
+        type: "source_component",
+        ftype: "simple_chip",
+        source_component_id: "mcu",
+        name: "U1",
+        manufacturer_part_number: "EXAMPLE-MCU",
+      },
+      {
+        type: "source_port",
+        source_port_id: "gpio",
+        source_component_id: "mcu",
+        name: "GPIO",
+        pin_number: 1,
+        is_configured_for_i2c_sda: true,
+        is_using_open_drain: true,
+      },
+    ],
+    datasheetCircuitJson: datasheet!.circuitJson,
+    attributePriority: "existing",
+  })
+  expect(
+    result.circuitJson.find((element) => element.type === "source_port"),
+  ).toMatchObject({
+    is_configured_for_i2c_sda: true,
+    is_using_open_drain: true,
+    supports_i2c_sda: true,
+  })
+})

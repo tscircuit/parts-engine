@@ -90,9 +90,9 @@ test("fetchPartCircuitJson includes electrical attributes on canonical source po
   expect(byNumber(3)).toMatchObject({
     must_be_connected: false,
     supports_i2c_sda: true,
-    is_configured_for_i2c_sda: true,
     can_use_open_drain: true,
   })
+  expect(byNumber(3).is_configured_for_i2c_sda).toBeUndefined()
   expect(byNumber(4).do_not_connect).toBe(true)
   expect(byNumber(5)).toMatchObject({
     provides_power: true,
