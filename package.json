@@ -12,13 +12,13 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@d76350225869b24bd5ec7bb8e1e0013b14ab220e",
+    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@3786cd5a50d3cb13cd931df415eb5e925e8ff828",
     "@types/bun": "latest",
-    "circuit-json": "https://pkg.pr.new/circuit-json@5c6d4f967d929d8278bbc11f2261c34bbb0ee9f6",
+    "circuit-json": "https://pkg.pr.new/circuit-json@b4353a1251bec3e6b235470c6c166ebac2c0d683",
     "easyeda": "^0.0.389",
     "tsup": "^8.4.0",
     "zod": "^3.25.67",
-    "@tscircuit/circuit-json-util": "https://pkg.pr.new/@tscircuit/circuit-json-util@fb4adda2754c4c8f650b6572f74ecd11678be42b"
+    "@tscircuit/circuit-json-util": "https://pkg.pr.new/@tscircuit/circuit-json-util@20d69064eaa88a05f1d2f6c4f31651223dc62910"
   },
   "scripts": {
     "format": "biome format --write .",
@@ -30,7 +30,7 @@
     "typescript": "^5"
   },
   "overrides": {
-    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@d76350225869b24bd5ec7bb8e1e0013b14ab220e",
-    "circuit-json": "https://pkg.pr.new/circuit-json@5c6d4f967d929d8278bbc11f2261c34bbb0ee9f6"
+    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@3786cd5a50d3cb13cd931df415eb5e925e8ff828",
+    "circuit-json": "https://pkg.pr.new/circuit-json@b4353a1251bec3e6b235470c6c166ebac2c0d683"
   }
 }

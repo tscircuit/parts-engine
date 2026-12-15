@@ -1,8 +1,5 @@
 import { resolveDatasheetPinReferences } from "./resolve-datasheet-pin-references"
-import {
-  mergeSourcePinAttributes,
-  type SourcePortId,
-} from "@tscircuit/circuit-json-util"
+import type { SourcePortId } from "@tscircuit/circuit-json-util"
 import {
   source_pin_attributes,
   type AnyCircuitElement,
@@ -205,13 +202,7 @@ export const reconcileDatasheetCircuitJson = ({
       pinReferenceContext,
     )
     return attributePriority === "existing"
-      ? {
-          ...element,
-          ...mergeSourcePinAttributes({
-            declared: getSourcePinAttributes(element),
-            inherited: attributes,
-          }),
-        }
+      ? { ...element, ...attributes, ...getSourcePinAttributes(element) }
       : { ...element, ...attributes }
   })
   const internalGroups =

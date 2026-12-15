@@ -4,7 +4,7 @@ import {
   reconcileDatasheetCircuitJson,
 } from "../index"
 
-test("API hardware requirements survive loading, unit conversion, and project overrides", async () => {
+test("datasheet requirements load as defaults and respect the existing attribute priority", async () => {
   const load = createDatasheetInformationLoader({
     platformFetch: async () =>
       Response.json({
@@ -19,8 +19,8 @@ test("API hardware requirements survive loading, unit conversion, and project ov
               capabilities: [],
             },
             {
-              pin_number: "9",
-              name: ["GND"],
+              pin_number: "3",
+              name: ["PGND"],
               description: "Ground",
               capabilities: [],
             },
@@ -28,10 +28,10 @@ test("API hardware requirements survive loading, unit conversion, and project ov
           pin_attributes: {
             pin1: {
               requiresDecouplingCapacitor: true,
-              decouplingGroundPin: "pin9",
-              minDecouplingCapacitance: "10uF",
+              decouplingGroundPin: "pin3",
+              recommendedDecouplingCapacitorCapacitance: "15uF",
             },
-            pin9: { requiresGround: true },
+            pin3: { requiresGround: true },
           },
         },
       }),
@@ -60,8 +60,8 @@ test("API hardware requirements survive loading, unit conversion, and project ov
         type: "source_port",
         source_port_id: "gnd",
         source_component_id: "regulator",
-        name: "GND",
-        pin_number: 9,
+        name: "PGND",
+        pin_number: 3,
       },
     ],
     datasheetCircuitJson: datasheet!.circuitJson,
@@ -72,9 +72,23 @@ test("API hardware requirements survive loading, unit conversion, and project ov
       (port) => port.type === "source_port" && port.pin_number === 1,
     ),
   ).toMatchObject({
+    requires_decoupling_capacitor: false,
+    decoupling_ground_pin: "pin3",
+    min_decoupling_capacitance: 1e-6,
+    recommended_decoupling_capacitor_capacitance: "15uF",
+  })
+  const datasheetPriority = reconcileDatasheetCircuitJson({
+    circuitJson: result.circuitJson,
+    datasheetCircuitJson: datasheet!.circuitJson,
+    attributePriority: "datasheet",
+  })
+  expect(
+    datasheetPriority.circuitJson.find(
+      (port) => port.type === "source_port" && port.pin_number === 1,
+    ),
+  ).toMatchObject({
     requires_decoupling_capacitor: true,
-    decoupling_ground_pin: "pin9",
-    min_decoupling_capacitance: 10e-6,
+    decoupling_ground_pin: "pin3",
   })
 })
 
