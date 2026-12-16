@@ -1,5 +1,6 @@
 import type { PartsEngine } from "@tscircuit/props"
 import { getJlcpcbPackageName } from "../footprint-translators"
+import { formatSiResistance } from "../format-si-resistance"
 import { getPinHeaderSearchParams } from "../jlc-parts-engine/get-pin-header-search-params"
 import {
   getMouserPartsCached,
@@ -89,7 +90,7 @@ export class MouserPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_potentiometer") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/potentiometers/list", "potentiometers", {
-          resistance: sourceComponent.max_resistance,
+          resistance: formatSiResistance(sourceComponent.max_resistance),
           package: packageName,
         }),
       )
