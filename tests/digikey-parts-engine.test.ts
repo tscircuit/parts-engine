@@ -78,4 +78,55 @@ describe("DigiKeyPartsEngine", () => {
     await engine.findPart(params)
     expect(calls).toBe(1)
   })
+
+  it("formats numeric Farad capacitances into SI distributor units for /capacitors/list", async () => {
+    const requests: URL[] = []
+    const engine = new DigiKeyPartsEngine({
+      apiBaseUrl: "https://digikey.example.test",
+      platformFetch: async (input) => {
+        requests.push(new URL(String(input)))
+        return new Response(
+          JSON.stringify({
+            capacitors: [
+              {
+                digikey_product_number: "CAP-0402-ND",
+                mfr: "MURATA",
+                stock: 5000,
+                normally_stocking: true,
+              },
+            ],
+          }),
+          { status: 200 },
+        )
+      },
+    })
+
+    const cases: Array<[number, string]> = [
+      [2.2e-11, "22pF"],
+      [4.7e-9, "4.7nF"],
+      [1e-7, "0.1uF"],
+      [0.000001, "1uF"],
+      [1, "1F"],
+    ]
+
+    for (const [capacitance, expectedParam] of cases) {
+      requests.length = 0
+      const result = await engine.findPart({
+        sourceComponent: {
+          type: "source_component",
+          source_component_id: `cap_${expectedParam}`,
+          name: "C1",
+          ftype: "simple_capacitor",
+          capacitance,
+        },
+        footprinterString: "0402",
+      })
+
+      expect(result).toEqual({ digikey: ["CAP-0402-ND"] })
+      expect(requests).toHaveLength(1)
+      expect(requests[0]?.pathname).toBe("/capacitors/list")
+      expect(requests[0]?.searchParams.get("capacitance")).toBe(expectedParam)
+      expect(requests[0]?.searchParams.get("package")).toBe("0402")
+    }
+  })
 })
