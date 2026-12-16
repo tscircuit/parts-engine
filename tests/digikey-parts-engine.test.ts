@@ -78,4 +78,54 @@ describe("DigiKeyPartsEngine", () => {
     await engine.findPart(params)
     expect(calls).toBe(1)
   })
+  it("formats numeric Ohm max_resistance into SI distributor units for /potentiometers/list", async () => {
+    const requests: URL[] = []
+    const engine = new DigiKeyPartsEngine({
+      apiBaseUrl: "https://digikey.example.test",
+      platformFetch: async (input) => {
+        requests.push(new URL(String(input)))
+        return new Response(
+          JSON.stringify({
+            potentiometers: [
+              {
+                digikey_product_number: "POT-10K-ND",
+                mfr: "BOURNS",
+                stock: 1200,
+                normally_stocking: true,
+              },
+            ],
+          }),
+          { status: 200 },
+        )
+      },
+    })
+
+    const cases: Array<[number, string]> = [
+      [500, "500"],
+      [4700, "4.7k"],
+      [10_000, "10k"],
+      [22_000, "22k"],
+      [1_000_000, "1M"],
+    ]
+
+    for (const [max_resistance, expectedParam] of cases) {
+      requests.length = 0
+      const result = await engine.findPart({
+        sourceComponent: {
+          type: "source_component",
+          source_component_id: `pot_${expectedParam}`,
+          name: "VR1",
+          ftype: "simple_potentiometer",
+          max_resistance,
+        },
+        footprinterString: "soic8",
+      })
+
+      expect(result).toEqual({ digikey: ["POT-10K-ND"] })
+      expect(requests).toHaveLength(1)
+      expect(requests[0]?.pathname).toBe("/potentiometers/list")
+      expect(requests[0]?.searchParams.get("resistance")).toBe(expectedParam)
+      expect(requests[0]?.searchParams.get("package")).toBe("soic8")
+    }
+  })
 })
