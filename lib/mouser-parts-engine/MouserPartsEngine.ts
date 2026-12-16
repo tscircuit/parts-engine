@@ -6,6 +6,7 @@ import {
   withMouserStockPreference,
 } from "./mouser-parts-cache"
 import type { MouserPartsEngineOptions, MouserSearchPart } from "./types"
+import { formatCapacitance } from "../utils/format-capacitance"
 
 export class MouserPartsEngine implements PartsEngine {
   private readonly platformFetch: MouserPartsEngineOptions["platformFetch"]
@@ -70,7 +71,7 @@ export class MouserPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_capacitor") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/capacitors/list", "capacitors", {
-          capacitance: sourceComponent.capacitance,
+          capacitance: formatCapacitance(sourceComponent.capacitance),
           package: packageName,
         }),
       )

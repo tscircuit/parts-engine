@@ -6,6 +6,7 @@ import {
   withDigiKeyStockPreference,
 } from "./digikey-parts-cache"
 import type { DigiKeyPartsEngineOptions, DigiKeySearchPart } from "./types"
+import { formatCapacitance } from "../utils/format-capacitance"
 
 export class DigiKeyPartsEngine implements PartsEngine {
   private readonly platformFetch: DigiKeyPartsEngineOptions["platformFetch"]
@@ -70,7 +71,7 @@ export class DigiKeyPartsEngine implements PartsEngine {
     if (sourceComponent.ftype === "simple_capacitor") {
       return this.toSupplierPartNumbers(
         await this.getCategoryParts("/capacitors/list", "capacitors", {
-          capacitance: sourceComponent.capacitance,
+          capacitance: formatCapacitance(sourceComponent.capacitance),
           package: packageName,
         }),
       )
