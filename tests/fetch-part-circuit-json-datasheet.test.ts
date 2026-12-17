@@ -468,3 +468,35 @@ test("datasheet enrichment bypasses the EasyEDA proxy and uses its configured re
     platformFetch.mock.calls.filter(([input]) => String(input) === registryUrl),
   ).toHaveLength(1)
 })
+
+test("datasheet enrichment preserves differential pair polarity on imported ports", async () => {
+  const positive = { name: "USB", polarity: "positive" }
+  const negative = { name: "USB", polarity: "negative" }
+  const engine = new JlcPcbPartsEngine({
+    includeDatasheetInformation: true,
+    platformFetch: fixtureFetch(() =>
+      Response.json({
+        datasheet: {
+          ...datasheet,
+          pin_attributes: {
+            pin1: { differentialPair: positive },
+            pin2: { differentialPair: negative },
+          },
+        },
+      }),
+    ),
+  })
+  const result = await engine.fetchPartCircuitJson({
+    supplierPartNumber: "C11337",
+  })
+  const ports = result!.filter((element) => element.type === "source_port")
+  expect(ports.find((port) => port.pin_number === 1)).toMatchObject({
+    differential_pair: positive,
+  })
+  expect(ports.find((port) => port.pin_number === 2)).toMatchObject({
+    differential_pair: negative,
+  })
+  expect(ports.find((port) => port.pin_number === 3)).not.toHaveProperty(
+    "differential_pair",
+  )
+})
