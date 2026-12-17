@@ -12,9 +12,9 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",
-    "@tscircuit/props": "^0.0.694",
+    "@tscircuit/props": "https://pkg.pr.new/@tscircuit/props@4d0fdaf8c51e17660ea46c8ffc0ff82ef7b47764",
     "@types/bun": "latest",
-    "circuit-json": "^0.0.526",
+    "circuit-json": "https://pkg.pr.new/circuit-json@efe8149560c9fbe840954d288b6a444366f27c8f",
     "easyeda": "^0.0.389",
     "tsup": "^8.4.0",
     "zod": "^3.25.67"
