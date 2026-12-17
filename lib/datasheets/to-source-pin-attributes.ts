@@ -9,6 +9,7 @@ export const toSourcePinAttributes = (
     is_input: attributes.isInput,
     is_output: attributes.isOutput,
     is_bidirectional: attributes.isBidirectional,
+    differential_pair: attributes.differentialPair,
     is_passive: attributes.isPassive,
     can_use_tri_state: attributes.canUseTriState,
     is_using_tri_state: attributes.isUsingTriState,
