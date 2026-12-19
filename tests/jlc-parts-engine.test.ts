@@ -702,4 +702,41 @@ describe("jlcPartsEngine", () => {
       jlcpcb: ["C2222", "C4444", "C1111"],
     })
   })
+
+  test("omits undefined optional query params instead of sending literal 'undefined' to jlcsearch", async () => {
+    const ledWithoutColor: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_led",
+      source_component_id: "source_component_led",
+      name: "D_NO_COLOR",
+    }
+
+    const ledResult = await jlcPartsEngine.findPart({
+      sourceComponent: ledWithoutColor,
+      footprinterString: "0603",
+    })
+    const ledUrl = getFirstFetchedUrl(fetchedUrls)
+    expect(ledUrl.searchParams.has("color")).toBe(false)
+    expect(ledUrl.searchParams.get("package")).toBe("0603")
+    expect(ledResult).toEqual({
+      jlcpcb: ["C965799", "C111111"],
+    })
+
+    fetchedUrls = []
+    const crystalWithoutOptionalFields: AnySourceComponent = {
+      type: "source_component",
+      ftype: "simple_crystal",
+      frequency: 16000000,
+      source_component_id: "source_component_xtal",
+      name: "Y_NO_OPT",
+    }
+
+    await jlcPartsEngine.findPart({
+      sourceComponent: crystalWithoutOptionalFields,
+    })
+    const crystalUrl = getFirstFetchedUrl(fetchedUrls)
+    expect(crystalUrl.searchParams.get("frequency")).toBe("16000000")
+    expect(crystalUrl.searchParams.has("load_capacitance")).toBe(false)
+    expect(crystalUrl.searchParams.has("package")).toBe(false)
+  })
 })
