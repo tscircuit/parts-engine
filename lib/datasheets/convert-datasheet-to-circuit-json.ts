@@ -24,13 +24,15 @@ export const convertDatasheetToCircuitJson = ({
   for (const pin of pinInformation ?? []) {
     const key = physicalPinKey(pin.pin_number)
     if (ports.has(key)) throw new Error(`Duplicate datasheet pin ${key}`)
+    const number = key.slice(3)
     const attributes = {
+      ...pinAttributes?.[number],
       ...pinAttributes?.[pin.pin_number],
       ...pinAttributes?.[key],
     }
+    consumedKeys.add(number)
     consumedKeys.add(pin.pin_number)
     consumedKeys.add(key)
-    const number = key.slice(3)
     ports.set(key, {
       type: "source_port",
       source_component_id: sourceComponentId,

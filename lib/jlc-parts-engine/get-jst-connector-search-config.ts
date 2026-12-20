@@ -30,7 +30,10 @@ const jstConnectorSearchConfigByStandard = {
 export const getJstConnectorSearchConfig = (
   standard: SourceSimpleConnectorStandard | undefined,
 ): JstConnectorSearchConfig | undefined => {
-  if (!standard || !(standard in jstConnectorSearchConfigByStandard)) {
+  if (
+    !standard ||
+    !Object.hasOwn(jstConnectorSearchConfigByStandard, standard)
+  ) {
     return undefined
   }
 

@@ -13,7 +13,8 @@ export const getPartsEngineUrl = ({
     typeof process === "undefined"
       ? undefined
       : process.env?.[environmentVariable]
-  const resolvedBaseUrl = baseUrl ?? environmentBaseUrl ?? defaultBaseUrl
+  const resolvedBaseUrl =
+    baseUrl?.trim() || environmentBaseUrl?.trim() || defaultBaseUrl.trim()
   return new URL(
     path.replace(/^\/+/, ""),
     `${resolvedBaseUrl.replace(/\/+$/, "")}/`,
