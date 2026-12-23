@@ -59,14 +59,24 @@ export const convertDatasheetToCircuitJson = ({
       ...toSourcePinAttributes(attributes),
     })
   }
+  // Resolve label identifiers in O(1): a null entry means the label is
+  // ambiguous and must not connect. Physical pin keys stay a direct lookup.
+  const portsByLabel = new Map<string, SourcePort | null>()
+  for (const port of ports.values()) {
+    const existingName = portsByLabel.get(port.name)
+    if (existingName === undefined) portsByLabel.set(port.name, port)
+    else if (existingName !== port) portsByLabel.set(port.name, null)
+    for (const hint of port.port_hints ?? []) {
+      const existingHint = portsByLabel.get(hint)
+      if (existingHint === undefined) portsByLabel.set(hint, port)
+      else if (existingHint !== port) portsByLabel.set(hint, null)
+    }
+  }
   const resolvePort = (identifier: string | number) => {
     const name = String(identifier)
     const physical = ports.get(physicalPinKey(name))
     if (physical) return physical
-    const matches = [...ports.values()].filter(
-      (port) => port.name === name || port.port_hints?.includes(name),
-    )
-    return matches.length === 1 ? matches[0] : undefined
+    return portsByLabel.get(name) ?? undefined
   }
   const internalGroups = internallyConnectedPins?.flatMap((group) => {
     const resolved = group.map(resolvePort)
