@@ -19,6 +19,7 @@ import {
 import { getPinHeaderSearchParams } from "./get-pin-header-search-params"
 import {
   createJlcPartsFetcher,
+  hasValidLcsc,
   withBasicPartPreference,
 } from "./jlc-parts-cache"
 import type { JlcPcbPartsEngineOptions, PlatformFetch } from "./types"
@@ -326,13 +327,16 @@ export class JlcPcbPartsEngine implements PartsEngine {
           num_pins: sourceComponent.pin_count,
         },
       )
-      const compatiblePcbMountConnectors = jst_connectors?.filter(
-        (connector: any) =>
-          isCompatiblePcbMountJstConnector(
-            connector,
-            searchConfig.compatibleReferenceSeries,
-          ),
-      )
+      const compatiblePcbMountConnectors = Array.isArray(jst_connectors)
+        ? jst_connectors.filter(
+            (connector: any) =>
+              hasValidLcsc(connector) &&
+              isCompatiblePcbMountJstConnector(
+                connector,
+                searchConfig.compatibleReferenceSeries,
+              ),
+          )
+        : []
 
       return {
         jlcpcb: withBasicPartPreference(compatiblePcbMountConnectors)
@@ -368,14 +372,17 @@ export class JlcPcbPartsEngine implements PartsEngine {
       const normalizedManufacturerPartNumber = normalizePartNumber(
         manufacturerPartNumber,
       )
-      const exactManufacturerPartMatch = components?.find(
+      const validComponents = Array.isArray(components)
+        ? components.filter(hasValidLcsc)
+        : []
+      const exactManufacturerPartMatch = validComponents.find(
         (component: any) =>
           normalizePartNumber(component.mfr) ===
           normalizedManufacturerPartNumber,
       )
       const componentMatch =
         exactManufacturerPartMatch ??
-        (includeDatasheetInformation ? undefined : components?.[0])
+        (includeDatasheetInformation ? undefined : validComponents[0])
       resolvedSupplierPartNumber = componentMatch
         ? `C${componentMatch.lcsc}`
         : undefined
